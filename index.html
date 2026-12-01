@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hi babyy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #fff2f7 0%, #fbd6e6 60%, #f5b8d2 100%);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: #3a1d2a;
+      overflow-x: hidden;
+      padding: 24px;
+    }
+
+    /* Music Toggle Button */
+    .music-toggle {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 30;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(140, 39, 76, 0.28);
+      background: rgba(255, 250, 252, 0.9);
+      color: #8c274c;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(140, 39, 76, 0.14);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .music-toggle:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(140, 39, 76, 0.2);
+    }
+
+    .music-toggle:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    /* Ambient floating hearts */
+    .bg-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bg-hearts span {
+      position: absolute;
+      bottom: -30px;
+      color: rgba(199, 56, 108, 0.24);
+      font-size: 18px;
+      will-change: transform, opacity;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      18% {
+        opacity: 0.75;
+      }
+      50% {
+        transform: translateY(-52vh) translateX(14px) rotate(8deg) scale(1.05);
+      }
+      85% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateY(-106vh) translateX(-12px) rotate(-8deg) scale(1.25);
+        opacity: 0;
+      }
+    }
+
+    /* Heart burst when envelope opens */
+    .burst-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+    }
+
+    .burst-heart {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      color: #c7386c;
+      font-size: 18px;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4);
+      animation: burstOut 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstOut {
+      0% {
+        opacity: 0.95;
+        transform: translate(-50%, -50%) translate(0, 0) rotate(0deg) scale(0.5);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.25);
+      }
+    }
+
+    /* Stage & Envelope Wrapper */
+    .stage {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .hint-text {
+      color: #8c274c;
+      font-size: 1.08rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 26px;
+      opacity: 0.92;
+      text-align: center;
+      animation: gentlePulseText 2.8s ease-in-out infinite;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    @keyframes gentlePulseText {
+      0%, 100% { transform: translateY(0); opacity: 0.85; }
+      50% { transform: translateY(-3px); opacity: 1; }
+    }
+
+    .stage.letter-open .hint-text {
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      animation: none;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 340px;
+      height: 230px;
+      cursor: pointer;
+      perspective: 1300px;
+      will-change: transform, opacity;
+      animation: envelopeIdle 4.2s ease-in-out infinite;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    @keyframes envelopeIdle {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(-0.6deg); }
+    }
+
+    .envelope-wrapper:hover:not(.open) {
+      animation: none;
+      transform: translateY(-10px) scale(1.02) rotate(0.5deg);
+    }
+
+    .envelope-wrapper.open {
+      animation: none;
+      transform: translateY(24px) scale(0.97);
+    }
+
+    /* Envelope Back */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: #8c274c;
+      border-radius: 8px;
+      box-shadow: 0 24px 48px rgba(140, 39, 76, 0.3);
+    }
+
+    /* Preview Paper Inside Envelope */
+    .letter-preview {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 10px;
+      height: 195px;
+      background: #fcf6ea;
+      border-radius: 6px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.32s, box-shadow 0.9s ease 0.32s;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+    }
+
+    .letter-preview h3 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.8rem;
+      color: #8c274c;
+      margin-top: 8px;
+    }
+
+    .letter-preview p {
+      font-size: 0.9rem;
+      color: #5c4338;
+      margin-top: 6px;
+    }
+
+    .envelope-wrapper.open .letter-preview {
+      transform: translateY(-142px);
+      box-shadow: 0 14px 28px rgba(58, 29, 42, 0.22);
+    }
+
+    /* Envelope Front Pocket (Left, Right, Bottom Triangles) */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .envelope-pocket::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #b53864 0%, #9c2b54 100%);
+      clip-path: polygon(0 0, 50% 54%, 0 100%);
+    }
+
+    .envelope-pocket::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #ad335e 0%, #94274e 100%);
+      clip-path: polygon(100% 0, 50% 54%, 100% 100%);
+    }
+
+    .envelope-bottom {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      border-radius: 8px;
+      background: linear-gradient(0deg, #c4416f 0%, #a6305a 100%);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+    }
+
+    /* Top Flap */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background: linear-gradient(180deg, #cf4877 0%, #a82e59 100%);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.72s cubic-bezier(0.34, 1.25, 0.64, 1), z-index 0.2s ease 0.32s, filter 0.5s ease;
+      z-index: 5;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+      filter: brightness(0.86);
+      z-index: 1;
+    }
+
+    /* Wax Seal */
+    .wax-seal {
+      position: absolute;
+      top: 48%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff5c8a, #9e113b 75%, #690724 100%);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffd6e4;
+      font-size: 1.35rem;
+      animation: sealPulse 2.4s ease-in-out infinite;
+      transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes sealPulse {
+      0%, 100% { box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), 0 0 0 0 rgba(255, 92, 138, 0.45); }
+      50% { box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4), 0 0 0 9px rgba(255, 92, 138, 0); }
+    }
+
+    .envelope-wrapper:hover:not(.open) .wax-seal {
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .envelope-wrapper.open .wax-seal {
+      animation: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.45);
+      pointer-events: none;
+    }
+
+    /* Full 6-Page Letter Reader Modal/Card */
+    .letter-reader {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(255, 224, 236, 0.78);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+    }
+
+    .letter-reader.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .paper-stack {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      min-height: 490px;
+      perspective: 1600px;
+      transform: translateY(22px) scale(0.96);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-reader.active .paper-stack {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Individual Letter Page */
+    .letter-page {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      min-height: 490px;
+      max-height: 76vh;
+      overflow-y: auto;
+      background-color: #fcf6ea;
+      background-image:
+        radial-gradient(rgba(180, 140, 100, 0.08) 1px, transparent 0),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 27px,
+          rgba(168, 128, 96, 0.16) 28px
+        );
+      background-size: 20px 20px, 100% 28px;
+      border-radius: 6px;
+      padding: 28px 32px 22px;
+      box-shadow: 0 22px 48px rgba(140, 39, 76, 0.24), inset 0 0 40px rgba(214, 185, 142, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform-origin: left center;
+      will-change: transform, opacity;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, box-shadow 0.6s ease;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(36px) rotateY(-12deg) scale(0.98);
+    }
+
+    .letter-page.current {
+      position: relative;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) rotateY(0deg) scale(1);
+      z-index: 3;
+    }
+
+    .letter-page.turned {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-52px) rotateY(-34deg) scale(0.97);
+      box-shadow: 0 8px 20px rgba(140, 39, 76, 0.1);
+      z-index: 1;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid rgba(140, 39, 76, 0.25);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .page-salutation {
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.95rem;
+      color: #8c274c;
+      line-height: 1.1;
+    }
+
+    .page-date {
+      font-size: 0.9rem;
+      font-style: italic;
+      color: #7a5c4d;
+      white-space: nowrap;
+    }
+
+    .page-body {
+      flex: 1;
+      font-size: 1.06rem;
+      line-height: 28px;
+      color: #2f2018;
+    }
+
+    .page-body p {
+      margin-bottom: 12px;
+      text-indent: 1.3em;
+    }
+
+    .page-body p:first-child {
+      text-indent: 0;
+    }
+
+    .signature {
+      margin-top: 8px;
+      text-align: right;
+    }
+
+    .signature span {
+      display: block;
+      font-size: 0.95rem;
+      font-style: italic;
+      color: #6b4d3e;
+      line-height: 1.2;
+    }
+
+    .signature strong {
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.95rem;
+      font-weight: 400;
+      color: #8c274c;
+      line-height: 1.15;
+    }
+
+    .page-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(140, 39, 76, 0.22);
+      font-size: 0.88rem;
+      color: #7a5c4d;
+    }
+
+    /* Navigation Bar */
+    .reader-controls {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s ease 0.15s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+    }
+
+    .letter-reader.active .reader-controls {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(140, 39, 76, 0.35);
+      background: #9e2a55;
+      color: #fff5f8;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #b53864;
+      transform: translateY(-2px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #fff7fa;
+      color: #8c274c;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #ffffff;
+    }
+
+    .page-dots {
+      display: flex;
+      gap: 8px;
+      margin: 0 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(140, 39, 76, 0.25);
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+    }
+
+    .dot.active {
+      background: #b53864;
+      transform: scale(1.35);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.08ms !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .envelope-wrapper {
+        width: 300px;
+        height: 205px;
+      }
+      .paper-stack,
+      .letter-page {
+        min-height: 460px;
+      }
+      .letter-page {
+        padding: 22px 20px 18px;
+      }
+      .page-salutation {
+        font-size: 1.7rem;
+      }
+      .page-body {
+        font-size: 1rem;
+        line-height: 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Replace "song.mp3" with your exact audio filename (or direct .mp3 URL) -->
+  <audio id="bg-music" src="song.mp3" loop preload="auto"></audio>
+
+  <button class="music-toggle" id="music-toggle" type="button" aria-pressed="false">
+    ♪ Music: Off
+  </button>
+
+  <!-- Floating Background Hearts -->
+  <div class="bg-hearts" id="bg-hearts"></div>
+  <div class="burst-container" id="burst-container"></div>
+
+  <main class="stage" id="stage">
+    <p class="hint-text">HI POOO, i hope u like my message for u</p>
+
+    <div class="envelope-wrapper" id="envelope" role="button" tabindex="0" aria-label="Open Envelope">
+      <div class="envelope-back"></div>
+
+      <div class="letter-preview">
+        <h3>For You...</h3>
+        <p>6 pages written from the heart</p>
+      </div>
+
+      <div class="envelope-pocket"></div>
+      <div class="envelope-bottom"></div>
+      <div class="envelope-flap"></div>
+      <div class="wax-seal">❤</div>
+    </div>
+  </main>
+
+  <!-- 6-Page Letter Reader -->
+  <section class="letter-reader" id="letter-reader" aria-hidden="true">
+    <div class="paper-stack" id="paper-stack">
+      <!-- PAGE 1 -->
+      <article class="letter-page current" data-page="0">
+        <div>
+          <div class="page-header">
+            <span class="page-salutation">My Dearest, Ishikaa</span>
+            <span class="page-date">Page 1 of 6</span>
+          </div>
+          <div class="page-body">
+            <p>
+              Hello po Sheika, my Ishikaaa! Honestly, I wanted to confess to you first, but my fear get in the way. Now knowing you feel the same makes me so sure about this—it’s definitely more than a happy crush now..
+            </p>
+            <p>
+              Talking to you every night made me fall so hard for you. If you ask me what I like most about you? it is your humor and how you stay so cheerful despite everything you’ve been through. Bonus nalang na you're also Cute and Beautiful HAHAHAHAHAHAA, The more I get to know you the harder I fall.
+            </p>
+          </div>
+        </div>
+        <div class="page-footer">
+          <span>Turn to Page 2 →</span>
+          <span>1 / 6</span>
+        </div>
+      </article>
+
+      <!-- PAGE 2 -->
+      <article class="letter-page" data-page="1">
+        <div>
+          <div class="page-header">
+            <span class="page-salutation">Every Little Detail</span>
+            <span class="page-date">Page 2 of 6</span>
+          </div>
+          <div class="page-body">
+            <p>
+              I’m really glad that I took the chance and replied to your notes that day, because it led me to someone as kind and beautiful as you. I genuinely love our daily interactions and our little movie marathons every night HAHHHAHAHHAHHA. Honestly, I just wish that I had met you earlier in my life.
+            </p>
+            <p>
+              My entire life has changed because of you. I finally feel like myself again, and you’ve brought so much color back into my world. Even the most ordinary days feel special just because you’re in them.
+            </p>
+          </div>
+        </div>
+        <div class="page-footer">
+          <span>← Page 1 &nbsp;|&nbsp; Page 3 →</span>
+          <span>2 / 6</span>
+        </div>
+      </article>
+
+      <!-- NEW PAGE 3 (MIDDLE) -->
+      <article class="letter-page" data-page="2">
+        <div>
+          <div class="page-header">
+            <span class="page-salutation">Late Night Comfort</span>
+            <span class="page-date">Page 3 of 6</span>
+          </div>
+          <div class="page-body">
+            <p>
+             Even after the longest, most exhausting days, just seeing your name pop up on my screen makes everything feel a little lighter. It’s like an instant reset whatever stress or noise I’ve been carrying around all day just fades the moment we start talking.
+            <p>
+             The way we can laugh over the most random, effortless things and still share those comfortable, quiet moments in between feels so natural and easy. Just being around you, even through a screen it feels like the easiest part of my day. You have this genuine warmth that I never felt before that makes me want to slow down, really listen, and stay to the point that we both sleep when its alr morning. It also makes me want to be better not out of pressure or obligation, but simply because knowing I made you smile genuinely feels like the best part of my night.
+            </p>
+          </div>
+        </div>
+        <div class="page-footer">
+          <span>← Page 2 &nbsp;|&nbsp; Page 4 →</span>
+          <span>3 / 6</span>
+        </div>
+      </article>
+
+      <!-- NEW PAGE 4 (MIDDLE) -->
+      <article class="letter-page" data-page="3">
+        <div>
+          <div class="page-header">
+            <span class="page-salutation">Little Moments With You</span>
+            <span class="page-date">Page 4 of 6</span>
+          </div>
+          <div class="page-body">
+            <p>
+            It’s funny how something as simple as a quick reply or a shared laugh from you has turned into the one thing I look forward to the entire day. No matter what else is going on, knowing I get to talk to you gives the whole day a different kind of energy. Every little story you tell, every random thought you share, and every joke you and I make ends up staying in my head long after we finally say goodnight usually leaving me smiling to myself without even realizing it.
+            </p>
+            <p>
+            I love how completely real it feels talking to you. There’s no pretending, no overthinking, and no trying to be someonelse. just two people genuinely enjoying each other’s company, letting things unfold naturally, and building something real step by step.
+            </p>
+          </div>
+        </div>
+        <div class="page-footer">
+          <span>← Page 3 &nbsp;|&nbsp; Page 5 →</span>
+          <span>4 / 6</span>
+        </div>
+      </article>
+
+      <!-- PAGE 5 (FORMERLY PAGE 3) -->
+      <article class="letter-page" data-page="4">
+        <div>
+          <div class="page-header">
+            <span class="page-salutation">What I Want For Us</span>
+            <span class="page-date">Page 5 of 6</span>
+          </div>
+          <div class="page-body">
+            <p>
+              I really want to get to know you more now, because I finally feel ready for this again. I want you to feel what it’s like to be loved genuinely and unconditionally.
+            </p>
+            <p>
+              I’m not big on making promises without backing them up, so I’ll just do my best to make you happy even in the simplest way possible. You might already have everything you could ask for, but I still want to give you everything that I have.
+            </p>
+          </div>
+        </div>
+        <div class="page-footer">
+          <span>← Page 4 &nbsp;|&nbsp; Page 6 →</span>
+          <span>5 / 6</span>
+        </div>
+      </article>
+
+      <!-- PAGE 6 (FORMERLY PAGE 4) -->
+      <article class="letter-page" data-page="5">
+        <div>
+          <div class="page-header">
+            <span class="page-salutation">Always &amp; Forever</span>
+            <span class="page-date">Page 6 of 6</span>
+          </div>
+          <div class="page-body">
+            <p>
+              Honestly, I still have some fears. You came from a great background, and I don’t, sometimes I feel like I’m completely way out of your league, and I worry that people will judge you for choosing someone like me. Even so, I’m still going to fight for you, because you’re the one I want. I’m going to work my way up from the bottom to match you. I know it’s going to be a long road, but I’m willing to walk it because it’s you. <a href="page1.html" class="next-page-link">soooo</a>
+            </p>
+            <p>
+              Sheika, my Ishikaa.......
+            </p>
+            <div class="signature">
+              <span>Forever yours,</span>
+              <strong>Your Geloo</strong>
+            </div>
+          </div>
+        </div>
+        <div class="page-footer">
+          <span>← Page 5</span>
+          <span>6 / 6</span>
+        </div>
+      </article>
+    </div>
+
+    <!-- Page Turning & Close Controls -->
+    <div class="reader-controls">
+      <button class="btn" id="prev-btn" disabled>← Previous</button>
+
+      <div class="page-dots" id="page-dots">
+        <span class="dot active" data-index="0"></span>
+        <span class="dot" data-index="1"></span>
+        <span class="dot" data-index="2"></span>
+        <span class="dot" data-index="3"></span>
+        <span class="dot" data-index="4"></span>
+        <span class="dot" data-index="5"></span>
+      </div>
+
+      <button class="btn" id="next-btn">Next Page →</button>
+      <button class="btn btn-secondary" id="close-btn">Put Back in Envelope</button>
+    </div>
+  </section>
+
+  <script>
+    const envelope = document.getElementById('envelope');
+    const stage = document.getElementById('stage');
+    const reader = document.getElementById('letter-reader');
+    const pages = Array.from(document.querySelectorAll('.letter-page'));
+    const dots = Array.from(document.querySelectorAll('.dot'));
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const closeBtn = document.getElementById('close-btn');
+    const bgMusic = document.getElementById('bg-music');
+    const musicToggle = document.getElementById('music-toggle');
+    const burstContainer = document.getElementById('burst-container');
+
+    let currentPage = 0;
+    let isOpening = false;
+
+    bgMusic.volume = 0.5;
+
+    function startMusic() {
+      bgMusic.play().then(() => {
+        musicToggle.textContent = '♪ Music: On';
+        musicToggle.setAttribute('aria-pressed', 'true');
+      }).catch(() => {
+        musicToggle.textContent = '♪ Music: Off';
+        musicToggle.setAttribute('aria-pressed', 'false');
+      });
+    }
+
+    function stopMusic() {
+      bgMusic.pause();
+      musicToggle.textContent = '♪ Music: Off';
+      musicToggle.setAttribute('aria-pressed', 'false');
+    }
+
+    musicToggle.addEventListener('click', () => {
+      if (bgMusic.paused) {
+        startMusic();
+      } else {
+        stopMusic();
+      }
+    });
+
+    function triggerHeartBurst() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const count = 14;
+      for (let i = 0; i < count; i++) {
+        const heart = document.createElement('span');
+        heart.className = 'burst-heart';
+        heart.textContent = '❤';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.25 - 0.125);
+        const distance = 90 + Math.random() * 110;
+        const tx = `${Math.cos(angle) * distance}px`;
+        const ty = `${Math.sin(angle) * distance - 30}px`;
+        const rot = `${Math.random() * 50 - 25}deg`;
+        heart.style.setProperty('--tx', tx);
+        heart.style.setProperty('--ty', ty);
+        heart.style.setProperty('--rot', rot);
+        heart.style.fontSize = `${14 + Math.random() * 10}px`;
+        burstContainer.appendChild(heart);
+        setTimeout(() => heart.remove(), 1100);
+      }
+    }
+
+    function updatePages() {
+      pages.forEach((page, index) => {
+        page.classList.remove('current', 'turned');
+        if (index === currentPage) {
+          page.classList.add('current');
+          page.scrollTop = 0;
+        } else if (index < currentPage) {
+          page.classList.add('turned');
+        }
+      });
+
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === currentPage);
+      });
+
+      prevBtn.disabled = currentPage === 0;
+      nextBtn.disabled = currentPage === pages.length - 1;
+    }
+
+    function openEnvelope() {
+      if (isOpening) return;
+      isOpening = true;
+      startMusic();
+      triggerHeartBurst();
+      envelope.classList.add('open');
+      stage.classList.add('letter-open');
+
+      setTimeout(() => {
+        currentPage = 0;
+        updatePages();
+        reader.classList.add('active');
+        reader.setAttribute('aria-hidden', 'false');
+      }, 920);
+    }
+
+    function closeEnvelope() {
+      reader.classList.remove('active');
+      reader.setAttribute('aria-hidden', 'true');
+
+      setTimeout(() => {
+        envelope.classList.remove('open');
+        stage.classList.remove('letter-open');
+        isOpening = false;
+      }, 380);
+    }
+
+    envelope.addEventListener('click', openEnvelope);
+    envelope.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (currentPage > 0) {
+        currentPage--;
+        updatePages();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentPage < pages.length - 1) {
+        currentPage++;
+        updatePages();
+      }
+    });
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        currentPage = Number(dot.dataset.index);
+        updatePages();
+      });
+    });
+
+    closeBtn.addEventListener('click', closeEnvelope);
+
+    document.addEventListener('keydown', (e) => {
+      if (!reader.classList.contains('active')) return;
+      if (e.key === 'ArrowRight' && currentPage < pages.length - 1) {
+        currentPage++;
+        updatePages();
+      } else if (e.key === 'ArrowLeft' && currentPage > 0) {
+        currentPage--;
+        updatePages();
+      } else if (e.key === 'Escape') {
+        closeEnvelope();
+      }
+    });
+
+    const heartsContainer = document.getElementById('bg-hearts');
+    for (let i = 0; i < 18; i++) {
+      const heart = document.createElement('span');
+      heart.textContent = '❤';
+      heart.style.left = `${Math.random() * 100}%`;
+      heart.style.fontSize = `${12 + Math.random() * 14}px`;
+      heart.style.animationDuration = `${7 + Math.random() * 8}s`;
+      heart.style.animationDelay = `${Math.random() * 6}s`;
+      heartsContainer.appendChild(heart);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>love me po</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: #3a1d2a;
+      background: radial-gradient(circle at top, #fff2f7 0%, #fbd6e6 60%, #f5b8d2 100%);
+      overflow-x: hidden;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(252, 246, 234, 0.94);
+      border: 1px solid rgba(140, 39, 76, 0.2);
+      border-radius: 16px;
+      padding: 32px 28px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(140, 39, 76, 0.2);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .gif-box {
+      width: 100%;
+      max-width: 240px;
+      height: 170px;
+      margin: 0 auto 18px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(140, 39, 76, 0.2);
+      background: rgba(255, 242, 247, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(140, 39, 76, 0.12);
+    }
+
+    .gif-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gif-fallback {
+      padding: 12px;
+      font-size: 0.95rem;
+      color: #8c274c;
+      font-style: italic;
+    }
+
+    .eyebrow {
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #9e2a55;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.3rem, 7vw, 3.2rem);
+      font-weight: 400;
+      color: #8c274c;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .subtext {
+      font-size: 1.15rem;
+      line-height: 1.5;
+      color: #4d2c3a;
+      margin-bottom: 22px;
+      min-height: 1.6em;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    button {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  font-size 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  padding 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.2s ease,
+                  opacity 0.25s ease;
+    }
+
+    #yes-btn {
+      background: #9e2a55;
+      color: #fff6f9;
+      border: 1px solid rgba(140, 39, 76, 0.4);
+      font-size: 1.15rem;
+      padding: 12px 28px;
+      box-shadow: 0 10px 24px rgba(158, 42, 85, 0.28);
+      line-height: 1.15;
+      max-width: 100%;
+    }
+
+    #yes-btn:hover {
+      background: #b53864;
+      transform: translateY(-2px);
+    }
+
+    #no-btn {
+      background: #fff8fa;
+      color: #8c274c;
+      border: 1px solid rgba(140, 39, 76, 0.35);
+      font-size: 1.05rem;
+      padding: 10px 22px;
+    }
+
+    #no-btn:hover:not(:disabled) {
+      background: #ffffff;
+    }
+
+    #no-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .next-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(181, 56, 100, 0.12);
+      color: #8c274c;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <!-- QUESTION PAGE -->
+  <main class="card" id="question-view">
+    <div class="gif-box" id="gif-box">
+      <img id="question-gif" src="gif-start.gif" alt="Reaction GIF" />
+    </div>
+
+    <p class="eyebrow">So noww....</p>
+    <h1>Would u let me court you?</h1>
+    <p class="subtext" id="tease-text">Choose carefully...</p>
+
+    <div class="actions">
+      <button id="yes-btn" type="button">Yes</button>
+      <button id="no-btn" type="button">No</button>
+    </div>
+  </main>
+
+  <!-- NEXT PAGE VIEW (shown when Yes is tapped) -->
+  <section class="card hidden" id="next-page-view" aria-live="polite">
+    <span class="next-badge">Next Page</span>
+    <h1>Yeheeeeey courting stage na tayo hehe</h1>
+    <p class="subtext">
+     thankyou for accepting my feelings hehehehe, <a href="page2.html" class="next-page-link">click this poooo</a>
+    </p>
+    <button id="back-btn" type="button" style="background:#fff8fa;color:#8c274c;border:1px solid rgba(140,39,76,0.35);padding:10px 20px;font-size:1rem;">
+      ← Ask Again
+    </button>
+  </section>
+
+  <script>
+    const yesBtn = document.getElementById('yes-btn');
+    const noBtn = document.getElementById('no-btn');
+    const teaseText = document.getElementById('tease-text');
+    const questionView = document.getElementById('question-view');
+    const nextPageView = document.getElementById('next-page-view');
+    const backBtn = document.getElementById('back-btn');
+    const questionGif = document.getElementById('question-gif');
+    const gifBox = document.getElementById('gif-box');
+
+    const MAX_NO_TAPS = 5;
+
+    // Replace these with your own GIF URLs or filenames (e.g. "gif1.gif")
+    const initialGif = 'gif-start.gif';
+    const noGifs = [
+      'gif-no-1.gif',
+      'gif-no-2.gif',
+      'gif-no-3.gif',
+      'gif-no-4.gif',
+      'gif-no-5.gif'
+    ];
+
+    // 5 changing labels for the 5 taps
+    const noButtonTexts = [
+      'you sure?',
+      'ayaw mo talaga?',
+      'no backout',
+      'Last chance',
+      'balakajan!'
+    ];
+
+    let noCount = 0;
+    let yesFontSize = 1.15; // rem
+    let yesPadY = 12;     // px
+    let yesPadX = 28;     // px
+
+    function setGif(src) {
+      gifBox.innerHTML = '';
+      const img = document.createElement('img');
+      img.id = 'question-gif';
+      img.src = src;
+      img.alt = 'Reaction GIF';
+      img.onerror = () => {
+        gifBox.innerHTML = `<span class="gif-fallback">Add your GIF at "${src}"</span>`;
+      };
+      gifBox.appendChild(img);
+    }
+
+    // Initialize starting GIF
+    setGif(initialGif);
+
+    noBtn.addEventListener('click', () => {
+      if (noCount >= MAX_NO_TAPS) return;
+
+      // Change GIF and No button text on each tap
+      setGif(noGifs[noCount % noGifs.length]);
+      noBtn.textContent = noButtonTexts[noCount];
+      noCount++;
+
+      // Grow Yes button bigger every time No is tapped
+      yesFontSize = Math.min(yesFontSize * 1.28, 3.6);
+      yesPadY = Math.min(yesPadY + 6, 42);
+      yesPadX = Math.min(yesPadX + 14, 96);
+
+      yesBtn.style.fontSize = `${yesFontSize}rem`;
+      yesBtn.style.padding = `${yesPadY}px ${yesPadX}px`;
+
+      if (noCount === MAX_NO_TAPS) {
+        noBtn.disabled = true;
+        teaseText.textContent = 'sapilitan na to HAHAAHAAH';
+      } else {
+        teaseText.textContent = `lah??
+        (${MAX_NO_TAPS - noCount} left)`;
+      }
+    });
+
+    yesBtn.addEventListener('click', () => {
+      // If you want to redirect to a separate HTML file instead, uncomment the two lines below:
+      // window.location.href = 'next-page.html';
+      // return;
+
+      questionView.classList.add('hidden');
+      nextPageView.classList.remove('hidden');
+    });
+
+    backBtn.addEventListener('click', () => {
+      noCount = 0;
+      yesFontSize = 1.15;
+      yesPadY = 12;
+      yesPadX = 28;
+      yesBtn.style.fontSize = '';
+      yesBtn.style.padding = '';
+      noBtn.textContent = 'No';
+      noBtn.disabled = false;
+      setGif(initialGif);
+      teaseText.textContent = 'Choose carefully...';
+
+      nextPageView.classList.add('hidden');
+      questionView.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
